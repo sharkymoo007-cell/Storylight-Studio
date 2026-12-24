@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "storylight": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-I", "-B", "-u", "${PLUGIN_ROOT}/server.py"]
+    }
+  }
+}

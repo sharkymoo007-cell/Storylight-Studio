@@ -1,0 +1,51 @@
+<img src="plugins/storylight/assets/logo.svg" width="64" alt="Storylight logo">
+
+# Storylight Studio 2.1 Beta
+
+Direct a short 3D film with Codex and Blender on Windows. Turn a story into shots, review the cast, render locally, mark a frame and compare a revised shot with its parent cut.
+
+[Watch or download Nova and the Star](docs/nova.mp4) · [First film](docs/first-film.md) · [Testing](docs/testing.md) · [Release notes](CHANGELOG.md)
+
+![Nova holding a star in the Studio dashboard](docs/studio.png)
+
+## Install from source
+
+Use Windows x64, [Python 3.12 x64](https://www.python.org/downloads/windows/) available as `python`, and [Blender 4.5 LTS](https://www.blender.org/download/lts/4-5/). CPU rendering works without a dedicated GPU. Use a current local Codex CLI for the plugin. The browser studio also works independently.
+
+1. Clone this repository or extract the full source ZIP. Keep the resulting folder in a stable location. The plugin loads its engine from that checkout.
+2. Run **Setup.cmd**. Select Blender, an empty private storage folder outside the checkout, a quality preset and an available device. The wizard detects Cycles hardware, creates a per-user Python environment, installs dependencies from PyPI, checks FFmpeg and initializes SQLite.
+3. Run **Doctor.cmd** to verify the environment. Run **Demo.cmd** to render Nova or **Studio.cmd** to open an empty library. Demo creates a new three-shot project each time. The included MP4 is silent.
+4. In PowerShell at the repository root, register the local marketplace and install the plugin.
+
+```powershell
+codex plugin marketplace add (Get-Location).Path
+codex plugin add storylight@storylight-beta
+```
+
+Open a new local Codex conversation. If you have a previous Storylight plugin enabled, disable it first to avoid duplicate server names. Try “Use Storylight to open Nova and the Star and inspect the three shots. Leave the current version unchanged.”
+
+The package supplies the **direct-film** and **review-film** skills and 28 local tools. The plugin requires the desktop runtime installed by Setup. Marketplace installation alone does not install Blender or Python packages.
+
+## What works
+
+- Plan and edit shots, organize a series and carry forward named characters’ species and colors.
+- Choose silent timing or attach a reviewed WAV with cut points. Mix authorized existing audio stems. Speech generation in Codex requires the separate Sound plugin.
+- Inspect Blender objects as static 3D poses. Open the actual scene in Blender to edit rigs and materials.
+- Queue boards, animatics, previews, movies and revisions. Review approval gates, progress, device usage and recovery. Archive the selected version.
+- Annotate a specific frame, compare versions and track work assigned to collaborators.
+
+![Imported Nova pose in the interactive model viewer](docs/model.png)
+
+## Beta limits
+
+The built-in planner uses English rules and a small set of diorama models and actions. Inspect the plan before timing. Custom characters, complex choreography and cinematic lighting require additional Blender work. The review tools check technical properties. People still need to review acting, continuity and story accuracy. Crew cards record assignments. They do not automatically launch agents.
+
+The tested target is Windows with Blender 4.5, Python 3.12 and Edge. Device availability depends on drivers. Long productions, other operating systems and other Blender versions have not been qualified.
+
+## Data and updates
+
+Keep your project library private. See [Setup and recovery](docs/setup.md) before updating, and [Security](SECURITY.md) before sharing a ZIP. This beta uses its own settings and library. Leave any Studio 2.0 installation intact.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). See [notices](NOTICE.md) for third-party components. Contributions are welcome under the [contribution guide](CONTRIBUTING.md).

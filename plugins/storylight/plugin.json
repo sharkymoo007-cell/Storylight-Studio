@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "storylight",
+  "author": {
+    "name": "Storylight contributors"
+  },
+  "license": "GPL-3.0-or-later",
+  "version": "2.1.0-beta.1",
+  "description": "Direct local Blender productions, preserve continuity and review shot revisions.",
+  "keywords": [
+    "animation",
+    "storyboard",
+    "blender",
+    "video"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Storylight Studio 2.1 Beta",
+        "shortDescription": "Direct and review local Blender films",
+        "longDescription": "Turn a story into an editable production, inspect the cast and shot plan, coordinate reviews and monitor local Blender renders.",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "brandColor": "#B8EDC4",
+        "defaultPrompt": [
+          "Open Storylight and show me the latest film.",
+          "Inspect continuity in the current film without changing it.",
+          "Plan the next episode using Storylight's character library."
+        ],
+        "logo": "./assets/logo.svg"
+      }
+    }
+  }
+}

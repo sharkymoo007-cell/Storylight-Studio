@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Storylight · 3D viewer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px "Segoe UI",system-ui,sans-serif;color:#edf2ef;background:#161c24;overflow:hidden;--accent:#b8e8c8;color-scheme:dark}
+#stage{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#404958 0%,#272e3a 39%,#171c26 80%);touch-action:none}
+#stage canvas{width:100%;height:100%;display:block;cursor:grab;outline:0}
+#stage canvas:active{cursor:grabbing}
+#bar,#header{position:absolute;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
+#header{top:14px}
+#bar{bottom:14px;justify-content:center}
+button,#label,select,#seek{display:inline-flex;align-items:center;gap:7px;font:600 12px "Segoe UI",sans-serif;border:1px solid #ffffff25;background:#101519dc;border-radius:9px;color:inherit;height:34px;padding:0 12px;white-space:nowrap}
+button,select,#seek{pointer-events:auto;cursor:pointer}
+button:hover,select:hover{background:#353c42}
+button[aria-pressed=true]{background:var(--accent);color:#142b22}
+#label{color:#ebf7ef;font-size:11px;letter-spacing:.6px;text-transform:uppercase}
+#label:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+#right{display:flex;gap:5px}
+#seek{max-width:240px;min-width:0;flex:1;gap:6px;cursor:auto}
+#range{min-width:28px;flex:1;accent-color:var(--accent);cursor:pointer;height:4px}
+#frame{font:11px Consolas,monospace;font-variant-numeric:tabular-nums;color:#e3e6ed}
+#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:85%;line-height:1.6;text-align:center;background:#171e26ee;padding:12px 16px;border-radius:10px;pointer-events:none}
+button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+.icon{width:33px;padding:0;justify-content:center}
+@media(max-width:490px){#bar,#header{left:7px;right:7px;gap:4px}#bar{bottom:7px}#header{top:7px}button,select,#seek,#label{padding:0 6px;font-size:11px;height:30px}#label{max-width:45%;overflow:hidden;text-overflow:ellipsis}#range{width:45px}#frame{font-size:10px}.icon{width:28px;padding:0}#shot,#pose{width:65px}}
+</style>
+</head><body>
+<div id="stage" title="Drag to orbit, scroll to zoom, right-drag to pan."></div>
+<div id="header"><span id="label">3D preview</span>
+<div id="right"><button id="wire" aria-pressed="false" title="Toggle wireframe">Wire</button>
+<button id="reset" class="icon" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.2 8.2 0 1 1 1 6"/></svg></button>
+<button id="full" class="icon" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button></div></div>
+<div id="bar">
+<button id="spin" aria-pressed="false" title="Rotate the camera around the asset">Orbit</button>
+<select id="view" aria-label="Viewpoint"><option value="default">Three-quarter</option><option value="front">Front</option><option value="side">Side</option><option value="back">Back</option><option value="top">Top</option></select>
+<select id="pose" aria-label="Motion preset" hidden></select>
+<select id="shot" aria-label="Go to shot" hidden></select>
+<button class="icon" id="play" title="Play animation" aria-label="Play animation" aria-pressed="false">▶</button>
+<div id="seek"><input id="range" type="range" aria-label="Animation frame"><span id="frame"></span></div>
+</div>
+<div id="status" role="status">Loading the Blender model…</div>
+<script type="module" src="./viewer.js"></script></body></html>

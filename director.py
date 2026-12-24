@@ -58,7 +58,7 @@ def direct(lines,actors):
     return shots
 def cmd(args,root):
     with open(root/'process.log','a') as log:
-        subprocess.run(args,cwd=root,check=True,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        subprocess.run(args,cwd=root,stdin=subprocess.DEVNULL,check=True,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
 def clock(t):
     h,r=divmod(round(t*1000),3600000);m,r=divmod(r,60000);s,ms=divmod(r,1000)
     return f'{h:02}:{m:02}:{s:02},{ms:03}'

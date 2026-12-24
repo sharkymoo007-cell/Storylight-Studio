@@ -43,7 +43,7 @@ def _call(source,folder,**task):
     blender=BLENDER
     result=subprocess.run([blender,'-b','--factory-startup','--disable-autoexec',path,
                           '--python-exit-code','1','-P',Path(__file__).resolve(),'--',job],
-                          cwd=BASE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=240,
+                          cwd=BASE,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=240,
                           creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     if result.returncode:
         raise ValueError('Blender could not read or export this selection. Verify the object name and geometry.')

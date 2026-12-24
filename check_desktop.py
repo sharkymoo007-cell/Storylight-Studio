@@ -19,6 +19,8 @@ async def check_plugin(plugin, project):
         result=await session.call_tool('inspect_scene',dict(project=project,shot=1))
         assert not result.isError and result.structuredContent['plan']['actors'][0]['name']=='Nova'
         assert (await session.call_tool('inspect_scene',dict(project=project,shot=0))).isError
+        roots=await session.call_tool('list_models',dict(project=project))
+        assert not roots.isError and any(r['name']=='Nova' for r in roots.structuredContent['result'])
         print("MCP passed",len(e.SCHEMAS))
 
 def dashboard(k, screenshots):

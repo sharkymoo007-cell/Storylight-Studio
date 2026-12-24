@@ -12,15 +12,21 @@ Direct a short 3D film with Codex and Blender on Windows. Turn a story into shot
 
 Use Windows x64, [Python 3.12 x64](https://www.python.org/downloads/windows/) available as `python`, and [Blender 4.5 LTS](https://www.blender.org/download/lts/4-5/). CPU rendering works without a dedicated GPU. Use a current local Codex CLI for the plugin. The browser studio also works independently.
 
-1. Clone this repository or extract the full source ZIP. Keep the resulting folder in a stable location. The plugin loads its engine from that checkout.
-2. Run **Setup.cmd**. Select Blender, an empty private storage folder outside the checkout, a quality preset and an available device. The wizard detects Cycles hardware, creates a per-user Python environment, installs dependencies from PyPI, checks FFmpeg and initializes SQLite.
-3. Run **Doctor.cmd** to verify the environment. Run **Demo.cmd** to render Nova or **Studio.cmd** to open an empty library. Demo creates a new three-shot project each time. The included MP4 is silent.
-4. In PowerShell at the repository root, register the local marketplace and install the plugin.
+Install Git and run these commands in PowerShell from a folder where you keep software. Keep the checkout in place after setup. The plugin loads the rendering engine from it.
 
 ```powershell
-codex plugin marketplace add (Get-Location).Path
+git clone --branch v2.1.0-beta.2 --depth 1 https://github.com/sharkymoo007-cell/Storylight-Studio.git
+Set-Location Storylight-Studio
+.\Setup.cmd
+.\Doctor.cmd
+codex plugin marketplace add sharkymoo007-cell/Storylight-Studio --ref v2.1.0-beta.2
 codex plugin add storylight@storylight-beta
+.\Demo.cmd
 ```
+
+Setup prompts for Blender, a private library outside the checkout, a quality preset and a device. It installs Python dependencies, checks FFmpeg and initializes SQLite. Demo renders a silent three-shot film. Use **Studio.cmd** to reopen the dashboard.
+
+For an offline checkout of the source ZIP, use `codex plugin marketplace add (Get-Location).Path` from the extracted folder in place of the GitHub marketplace command. Setup still needs network access to install dependencies.
 
 Open a new local Codex conversation. If you have a previous Storylight plugin enabled, disable it first to avoid duplicate server names. Try “Use Storylight to open Nova and the Star and inspect the three shots. Leave the current version unchanged.”
 

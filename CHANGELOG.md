@@ -1,3 +1,7 @@
+# 2.1.0-beta.2
+
+Adds a version-pinned GitHub installation guide and fixes Windows CI workflow parsing. The film engine is unchanged.
+
 # 2.1.0-beta.1
 
 First public beta candidate. The Windows installer configures an isolated environment, discovers Blender and Cycles devices, and keeps projects outside the source checkout. Setup records the previous runtime and backs up the SQLite database during updates.

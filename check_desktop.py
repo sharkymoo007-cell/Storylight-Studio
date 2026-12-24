@@ -14,7 +14,7 @@ async def check_plugin(plugin, project):
         cwd=plugin,env={'STORYLIGHT_CONFIG':str(config),'LOCALAPPDATA':os.environ['LOCALAPPDATA']})
     async with stdio_client(params) as (r,w), ClientSession(r,w) as session:
         init=await session.initialize()
-        assert init.serverInfo.version=='2.1.0-beta.1'
+        assert init.serverInfo.version=='2.1.0-beta.2'
         assert set(t.name for t in (await session.list_tools()).tools)==set(e.SCHEMAS)
         result=await session.call_tool('inspect_scene',dict(project=project,shot=1))
         assert not result.isError and result.structuredContent['plan']['actors'][0]['name']=='Nova'

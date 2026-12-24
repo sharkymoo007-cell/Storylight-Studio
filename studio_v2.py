@@ -6,6 +6,44 @@ import psutil
 from runtime import CODE, settings
 import studio,engine_v2 as e
 from engine_v2 import BASE,dbopen,one,project,rows,base,HOME
+from functools import lru_cache
+from io import BytesIO
+from PIL import Image, ImageOps, ImageDraw
+
+@lru_cache(128)
+def small_poster(path,modified):
+    with Image.open(path) as src:
+        thumb=ImageOps.fit(src.convert('RGB'),(400,225),method=Image.Resampling.LANCZOS)
+    buf=BytesIO()
+    thumb.save(buf,'JPEG',quality=86)
+    return buf.getvalue()
+
+def library_poster(pr):
+    folder=base(pr)
+    plan=e.plan_of(folder)
+    shots=plan['shots']
+    b=shots[min(len(shots)-1,len(shots)*2//3)]
+    if b.get('last'):
+        for f in ((b['first']+b['last'])//2,b['first'],1):
+            path=folder/'frames'/f'{f:05}.png'
+            if path.is_file() and path.resolve().is_relative_to(BASE.resolve()):
+                return small_poster(path,path.stat().st_mtime_ns)
+    for name in ('preview.png','board.png'):
+        path=folder/name
+        if path.is_file() and path.resolve().is_relative_to(BASE.resolve()):
+            return small_poster(path,path.stat().st_mtime_ns)
+    # Unrendered projects have no frame yet. Use the planned cast palette.
+    image=Image.new('RGB',(400,225),'#1a2429')
+    pen=ImageDraw.Draw(image)
+    for i,a in enumerate(plan['actors'][:4]):
+        x=205+i*46
+        pen.ellipse((x,42-i*13,x+164,206-i*13),fill='#'+a['paint'])
+    pen.text((23,161),'DRAFT',fill='#dcf3ed',font_size=24)
+    pen.text((24,191),str(len(shots))+' shots',fill='#acb8bd',font_size=16)
+    buf=BytesIO()
+    image.save(buf,'JPEG',quality=85)
+    return buf.getvalue()
+
 metrics={}
 def gpu_monitor():
     if os.name!='nt':return
@@ -40,6 +78,8 @@ def snapshot(k=None):
         r=base(pr)
         data['project']['mix']=json.loads(pr['mix'])
         data['stats']=metrics.copy()
+        data['cleanOriginal']=(base(pr,0)/'clean.mp4').is_file()
+        data['originalFilm']=(base(pr,0)/'film.mp4').is_file()
         data['sourceFilm']=(base(pr,0)/'film.mp4').is_file()
         if pr['selected']:
             j=one(db,'SELECT parent FROM jobs WHERE id=?',pr['selected'])
@@ -95,6 +135,13 @@ class Handler(studio.Handler):
         if path[0]=='viewport' and path[-1].split('.')[-1] in ('glb','html','bin','js','css','json','jpg','png','webp'):
             root=BASE if path[-1].endswith('.glb') or path[-1]=='catalog.json' else CODE
             return self.sendfile(root.joinpath(*path))
+        if len(path)==3 and path[0]=='poster' and path[2].isdigit():
+            try:
+                with dbopen() as db:
+                    item=project(db,path[1])
+                return self.send(library_poster(item),'image/jpeg')
+            except (ValueError,OSError,KeyError,IndexError):
+                return self.send_error(404)
         if path==['state']:
             self.server.heartbeat=time.monotonic()
             k=urllib.parse.parse_qs(url.query).get('project',[None])[0]

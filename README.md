@@ -8,6 +8,13 @@ Direct a short 3D film with Codex and Blender on Windows. Turn a story into shot
 
 ![Nova holding a star in the Studio dashboard](docs/studio.png)
 
+## New in beta 3
+
+- **Compare** a completed revision with an earlier cut side by side or drag the wipe across a frame. Playback and stepping follow a shared clock. Audio comes from the current cut.
+- **Timeline** shows shot lengths, the playhead, narration waveform and separate music and effects tracks. Solo a source to audition it. Render a mix to hear level changes together.
+- **Library** uses compact thumbnails. Drafts display a placeholder in their cast colors until frames are available.
+- **Crew** opens assignments inline. Press Ctrl + Enter to save or Escape to collapse.
+
 ## Install from source
 
 Use Windows x64, [Python 3.12 x64](https://www.python.org/downloads/windows/) available as `python`, and [Blender 4.5 LTS](https://www.blender.org/download/lts/4-5/). CPU rendering works without a dedicated GPU. Use a current local Codex CLI for the plugin. The browser studio also works independently.
@@ -15,11 +22,11 @@ Use Windows x64, [Python 3.12 x64](https://www.python.org/downloads/windows/) av
 Install Git and run these commands in PowerShell from a folder where you keep software. Keep the checkout in place after setup. The plugin loads the rendering engine from it.
 
 ```powershell
-git clone --branch v2.1.0-beta.2 --depth 1 https://github.com/sharkymoo007-cell/Storylight-Studio.git
+git clone --branch v2.1.0-beta.3 --depth 1 https://github.com/sharkymoo007-cell/Storylight-Studio.git
 Set-Location Storylight-Studio
 .\Setup.cmd
 .\Doctor.cmd
-codex plugin marketplace add sharkymoo007-cell/Storylight-Studio --ref v2.1.0-beta.2
+codex plugin marketplace add sharkymoo007-cell/Storylight-Studio --ref v2.1.0-beta.3
 codex plugin add storylight@storylight-beta
 .\Demo.cmd
 ```

@@ -26,7 +26,7 @@ from mcp.server.stdio import stdio_server
 
 
 READ_ONLY = {"list_projects", "get_progress", "inspect_scene"}
-server = Server("storylight", version="2.1.0-beta.2")
+server = Server("storylight", version="2.1.0-beta.3")
 
 
 def engine():

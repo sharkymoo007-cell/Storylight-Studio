@@ -55,7 +55,7 @@ async function refresh(force=false){
   $('#connected').textContent='Connected';$('#connected').className=''
   if(!d.items.length){$('nav').style.visibility='hidden';$('h1').textContent='Create your first film';$('#view').innerHTML='<section class="panel pad stack"><h2>Start with a story</h2><p>Plan scenes, review the cast and choose a recorded performance or silent timing.</p><div>'+btn('New story','new','bright')+'</div></section>';return}
   $('nav').style.visibility=''
-  let signature=JSON.stringify([d.project,d.media,d.approvals,d.roles,d.notes,d.assets,d.review,d.jobs.map(j=>[j.id,j.state]),d.events[0],d.catalog.length])
+  let signature=JSON.stringify([d.project,d.items,d.media,d.approvals,d.roles,d.notes,d.assets,d.review,d.jobs.map(j=>[j.id,j.state]),d.events[0],d.catalog.length])
   let changed=pr?.id!==d.project.id||pr?.selected!==d.project.selected
   if(changed){idx=0;rect=null;asset='';viewing=0;follow=true}
   takeData(d);chosen=pr.id
@@ -63,7 +63,7 @@ async function refresh(force=false){
   else if(page==='Renders'){fillJobs();meters()}
   else if(signature!==oldSig&&!$('dialog').open&&document.activeElement?.tagName!=='TEXTAREA'){
     if(page==='Studio'||page==='Timeline'){if(tab!=='Shot')side();versionsPanel()}
-    else if(!['Characters','Worlds'].includes(page))render()
+    else if(!['Characters','Worlds'].includes(page)&&!$('.drawer.expanded'))render()
   }
   tickJob();oldSig=signature
  }catch(e){$('#connected').textContent='Reconnecting';$('#connected').className='off';console.error(e)}
@@ -76,7 +76,7 @@ function at(i,t){
  const start=t??(shots[i].first-1)/p.fps
  let v=$('#player')
  if(v&&timed()){v.pause();v.currentTime=start+.0001;$('#other')&&syncOther()}
- if($('#voice')&&timed())$('#voice').currentTime=start
+ if($('#voice')&&timed()){$('#voice').pause();$('#voice').currentTime=start}
  if(!has('film.mp4')&&$('#cover')&&timed())$('#cover').src=media(frame(shots[i].first))
  if($('#frame'))$('#frame').textContent='Shot '+pad(i+1)
  all('.thumb').forEach((b,n)=>b.classList.toggle('selected',n===idx))
@@ -89,7 +89,8 @@ function render(){
  $('h1').textContent=page==='Studio'?pr.title:page==='Renders'?'Render queue':page==='Review'?'Review & approvals':page==='Crew'?'Production crew':page
  $('.tools').innerHTML=btn('Files','folder','','Library')+(has('studio.blend')?btn('Blender','blender','','Cube'):'')+(has('film.mp4')?link('MP4',media('film.mp4')):'')+btn('Branch','fork')
  const v=$('#view');v.innerHTML=''
- if(page==='Studio'||page==='Timeline')return studio()
+ if(page==='Timeline')return timeline()
+ if(page==='Studio')return studio()
  if(page==='Storyboard')return board()
  if(page==='Characters'||page==='Worlds')return models()
  if(page==='Renders')return farm()
@@ -99,17 +100,14 @@ function render(){
 }
 const firstImage=b=>timed()&&(has('film.mp4')||has('preview.png'))?'<img loading="lazy" src="'+media(frame(b.first))+'" alt="">':'<span class="blank"></span>'
 function studio(){
- let ready=has('film.mp4'),v=pr.selected,comparison=p.comparison?.id,otherId=v?pr.id:comparison
- let baseV=v?(selected()?.parent||0):0
- const canCompare=ready&&otherId&&(v?data.sourceFilm:true)
- let original=media('film.mp4',baseV,otherId)
+ let ready=has('film.mp4'),canCompare=references().length>0
  $('#view').innerHTML=`<div class="grid"><div>
  <div class="row mb"><div class="line"><span class="chip" id="frame">Shot ${pad(idx+1)}</span><span class="time">${timed()?p.width+' × '+p.height+' · '+p.fps+' fps · '+time(shots.at(-1).last/p.fps):shots.length+' planned shots'}</span></div>
  <div class="line">${canCompare?btn('Compare','compare','','Compare'):''}${ready?btn('Note','draw','','Note'):''}${data.catalog.some(a=>a.id==='scene')?btn('3D','scene','','Cube'):''}</div></div>
- <div class="picture" id="picture">${ready?'<video controls playsinline preload="auto" id="player" poster="'+media(frame(shots[0].first))+'" src="'+media('film.mp4')+'"></video>':has('preview.png')?'<img id="cover" alt="Storyboard" src="'+media(frame(shots[idx].first))+'">':'<div class="pad"><h2>'+esc(pr.title)+'</h2><p class="dim">'+(timed()?'Ready for storyboard rendering':'Awaiting directed narration')+'</p></div>'}
- ${canCompare?'<video muted hidden playsinline preload="metadata" class="cover" id="other" src="'+original+'"></video>':''}
+ <div id="compareTools"></div><div class="picture" id="picture">${ready?'<video controls playsinline preload="auto" id="player" poster="'+media(frame(shots[0].first))+'" src="'+media('film.mp4')+'"></video>':has('preview.png')?'<img id="cover" alt="Storyboard" src="'+media(frame(shots[idx].first))+'">':'<div class="pad"><h2>'+esc(pr.title)+'</h2><p class="dim">'+(timed()?'Ready for storyboard rendering':'Awaiting directed narration')+'</p></div>'}
+ ${canCompare?'<video muted hidden playsinline preload="auto" class="cover" id="other"></video><span id="labelA"></span><span id="labelB"></span><div id="wipe" hidden><input aria-label="Drag comparison divider" type="range" value="50" min="0" max="100"><i></i></div>':''}
  <div class="surface" id="sketch" hidden><div class="region" hidden></div></div></div>
- <div class="line mt" id="wipe" hidden>Earlier<input aria-label="Compare versions" type="range" value="50"> Current</div>
+ <div id="console"></div>
  <div id="voiceLane"></div><div class="row mb"><h2>Shot sequence</h2><small>${shots.length} shots</small></div>
  <div class="strip">${shots.map((b,i)=>'<button data-do="shot:'+i+'" class="thumb '+(idx===i?'selected':'')+'">'+firstImage(b)+'<span class="chip">'+pad(i+1)+'</span><b class="ellipsis">'+esc(cap(b.place))+'</b><small class="time">'+(timed()?((b.last-b.first+1)/p.fps).toFixed(2)+' s':'Planned')+'</small></button>').join('')}</div>
  <div id="versionPanel"></div>
@@ -127,22 +125,151 @@ function studio(){
  player.onplay=()=>$('#voice')?.pause()
  player.onseeked=syncOther
  if(idx)player.currentTime=(shots[idx].first-1)/p.fps+.001
- $('#wipe input').oninput=e=>$('#picture').style.setProperty('--wipe',e.target.value+'%')
+ if(canCompare)$('#wipe input').oninput=e=>$('#picture').style.setProperty('--wipe',e.target.value+'%')
  drawing()
  }
  side();versionsPanel();tickJob()
 }
+// Keep the selected cut as B. Comparing a reference never changes the active version.
+function references(){
+ if(!has('film.mp4'))return []
+ const list=[]
+ if(data.originalFilm&&pr.selected)list.push({name:'Original',src:media(data.cleanOriginal?'clean.mp4':'film.mp4',0)})
+ for(const j of versions())if(j.id!==pr.selected)list.push({name:'V'+j.id+' · '+jobMode(j),src:media('film.mp4',j.id),job:j})
+ if(p.comparison?.id&&data.items.some(i=>i.id===p.comparison.id))
+  list.push({name:'Earlier production',src:media('film.mp4',0,p.comparison.id)})
+ const parent=selected()?.parent
+ if(parent)list.sort((a,b)=>Number(b.job?.id===parent)-Number(a.job?.id===parent))
+ return list
+}
+function frameClock(t){
+ const n=Math.max(0,Math.min(shots.at(-1).last-1,Math.floor(t*p.fps+.00001)))
+ return time(n/p.fps)+'.'+pad(n%p.fps)
+}
+function transport(){
+ return '<div class="transport">'+btn('‹','step:-1','','','aria-label="Previous frame" title="Previous frame"')+
+ btn('Play','playhead','bright')+btn('›','step:1','','','aria-label="Next frame" title="Next frame"')+
+ '<output id="clock" title="Minutes, seconds and frames"></output><input type="range" aria-label="Scrub frames" id="scrub" min="0" max="'+(shots.at(-1).last-1)+'" value="0"><small>'+time(shots.at(-1).last/p.fps)+'</small></div>'
+}
+function bindTransport(){
+ $('#scrub').oninput=e=>seekFrame(+e.target.value)
+ const v=$('#player')
+ const smooth=source=>{
+  function advance(){
+   if(!source.isConnected||source.paused||!$('#clock'))return
+   updateClock(source.currentTime)
+   requestAnimationFrame(advance)
+  }
+  requestAnimationFrame(advance)
+ }
+ if($('#solo'))$('#solo').onplay=()=>smooth($('#solo'))
+ if(v){
+  v.onplaying=()=>smooth(v)
+  v.onplay=()=>{$('#voice')?.pause();if($('#solo'))stopSolo();syncOther();updateClock(v.currentTime)}
+  v.onpause=()=>{if(v.isConnected){syncOther();updateClock(v.currentTime)}}
+  v.onratechange=syncOther
+  v.onseeking=syncOther
+  v.onseeked=syncOther
+  v.ontimeupdate=()=>{if(v.isConnected){sync(v.currentTime);syncOther()}}
+ }
+ updateClock(v?.currentTime||0)
+}
+function seekFrame(f){
+ f=Math.min(shots.at(-1).last-1,Math.max(0,Math.floor(f)))
+ const t=(f+.001)/p.fps
+ const v=$('#player')
+ $('#voice')?.pause()
+ if(v){v.pause();v.currentTime=t}
+ if($('#solo')){$('#solo').pause();$('#solo').currentTime=Math.min(t,$('#solo').duration||t)}
+ sync(t);syncOther()
+}
+function updateClock(t){
+ if(!$('#clock'))return
+ const f=Math.min(shots.at(-1).last-1,Math.floor(t*p.fps+.00001))
+ $('#clock').textContent=frameClock(t)
+ $('#scrub').value=f
+ const playing=[$('#player'),$('#solo')].some(a=>a&&!a.paused)
+ const ctl=$('[data-do=playhead]')
+ if(ctl.textContent!==(playing?'Pause':'Play'))ctl.textContent=playing?'Pause':'Play'
+ ctl.disabled=!$('#player')&&!$('#solo')?.getAttribute('src')
+ if($('#lanes')){
+  const ratio=f/shots.at(-1).last
+  $('#lanes').style.setProperty('--pos',100*ratio+'%')
+  const scroll=$('#laneScroll'),x=ratio*scroll.scrollWidth
+  if(!$('#lanes').matches(':active')&&(x<scroll.scrollLeft||x>scroll.scrollLeft+scroll.clientWidth-3))scroll.scrollLeft=x-scroll.clientWidth*.35
+  const n=shots.findIndex(b=>f<b.last)
+  if(n<0)return
+  if($('#shotNumber').dataset.shot===String(n))return
+  $('#shotNumber').dataset.shot=n
+  $('#shotText').textContent=shots[n].text
+  $('#shotNumber').textContent='Shot '+pad(n+1)+' · '+cap(shots[n].place)
+  all('.clip').forEach((b,j)=>b.classList.toggle('here',n===j))
+  if(!$('#player')&&$('#still')&&$('#still').dataset.index!==String(n)){
+   $('#still').dataset.index=n;$('#still').src=media(frame(shots[n].first))
+  }
+ }
+}
+function compareLayout(mode){
+ const pic=$('#picture')
+ pic.dataset.layout=mode
+ all('[data-do^="layout:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.do==='layout:'+mode))
+ $('#wipe').hidden=mode!=='wipe'
+}
+function toggleCompare(){
+ const pic=$('#picture'),v=$('#player'),a=$('#other'),grid=pic.closest('.grid')
+ const button=$('[data-do=compare]')
+ if(!a.hidden){
+  a.pause();a.hidden=true;v.controls=true
+  grid.classList.remove('comparing');delete pic.dataset.layout
+  $('#compareTools').replaceChildren();$('#console').replaceChildren();$('#wipe').hidden=true
+  button.innerHTML=icon('Compare')+'Compare';button.classList.remove('active')
+  return
+ }
+ v.pause();$('#voice')?.pause();draw=false;rect=null;paint()
+ const refs=references()
+ const label=pr.selected?'V'+pr.selected:'Original'
+ grid.classList.add('comparing')
+ a.hidden=false;v.controls=false
+ button.textContent='Done comparing';button.classList.add('active')
+ $('#compareTools').innerHTML='<div class="comparebar"><div class="line"><b class="keyA">A</b><select id="reference" aria-label="Reference cut">'+refs.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+'</option>').join('')+'</select><span class="dim">vs</span><b class="keyB">B</b><strong>'+label+' · Current</strong></div><div class="group">'+btn('Side by side','layout:pair')+btn('Wipe','layout:wipe')+'</div></div>'
+ $('#console').innerHTML=transport()+'<div id="difference" class="row"></div>'
+ const change=()=>{
+  const ref=refs[+$('#reference').value],job=selected()?.options.mode==='shot'?selected():ref.job
+  a.pause();v.pause()
+  a.src=ref.src
+  $('#labelA').textContent='A   '+ref.name
+  $('#labelB').textContent='B   '+label+' · Current'
+  const shot=job?.options.mode==='shot'?job.options.shot:null
+  const info=shot?['Shot '+pad(shot),...Object.entries({zoom:'Zoom',exposure:'Exposure',lantern:'Lantern'}).filter(([k])=>job.options[k]!=null&&job.options[k]!== (k==='exposure'?0:1)).map(([k,l])=>l+' '+job.options[k]+(k==='exposure'?' EV':'×'))].join('   ·   '):''
+  $('#difference').innerHTML='<small>'+esc(info?('V'+job.id+' revision    ·    '+info):'Both pictures follow the same timecode.')+'</small><div class="line">'+(shot?btn('Jump to shot '+pad(shot),'jump:'+shot):'')+'<small>Audio from B</small></div>'
+  if(shot)jumpShot(shot)
+  else syncOther()
+ }
+ $('#reference').onchange=change
+ a.onloadedmetadata=syncOther;a.oncanplay=syncOther
+ a.onerror=()=>toast('This reference movie could not be loaded.')
+ compareLayout('pair');bindTransport();change()
+}
+function jumpShot(n){
+ const b=shots[n-1]
+ if(b)seekFrame(Math.floor((b.first+b.last)/2)-1)
+}
 function syncOther(){
  const v=$('#player'),a=$('#other')
- if(a&&v&&!a.hidden&&a.readyState&&!a.seeking&&Math.abs(a.currentTime-v.currentTime)>.04)a.currentTime=v.currentTime
+ if(!a||!v||a.hidden||!a.readyState)return
+ const end=v.currentTime>=a.duration
+ if(v.paused||end||v.seeking)a.pause()
+ a.playbackRate=v.playbackRate
+ if(!a.seeking&&Math.abs(a.currentTime-v.currentTime)>(v.paused ? .012 : .085))a.currentTime=Math.min(v.currentTime,a.duration)
+ if(!v.paused&&!v.seeking&&!end&&a.paused)a.play().catch(()=>{})
 }
 function sync(t){
- if(!$('#time'))return
- $('#time').textContent=time(t)
+ updateClock(t)
+ if($('#time'))$('#time').textContent=time(t)
  const frac=t*p.fps/shots.at(-1).last
  all('#wave i').forEach((bar,i)=>bar.classList.toggle('on',i<data.wave.length*frac))
  const n=shots.findIndex(b=>t*p.fps<b.last)
- if(n>=0&&n!==idx){idx=n;$('#frame').textContent='Shot '+pad(n+1);all('.thumb').forEach((b,j)=>b.classList.toggle('selected',j===idx));side()}
+ if(n>=0&&n!==idx){idx=n;if($('#frame'))$('#frame').textContent='Shot '+pad(n+1);all('.thumb').forEach((b,j)=>b.classList.toggle('selected',j===idx));side()}
 }
 function drawing(){
  const area=$('#sketch'),pos=e=>{const b=area.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))]}
@@ -164,7 +291,7 @@ function slider(k,label,min,max,step,value){
  return '<label><div class="row">'+label+'<output>'+value+'</output></div><input type="range" name="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>'
 }
 function side(){
- if(page==='Timeline'&&$('#side')){if(!$('#side [name=voice_db]'))timelineMix();return}
+ if(page==='Timeline')return
  if(!$('#side'))return
  all('.tabs button').forEach(b=>b.classList.toggle('selected',b.textContent===tab))
  const b=shots[idx],prop=b.prop
@@ -233,22 +360,118 @@ function review(){
  ${data.stages.map((s,i)=>'<div class="row"><span>'+pad(i+1)+' · '+cap(s)+'</span>'+sign(s)+'</div>').join('')}</aside></div>`
 }
 function crew(){
- $('#view').innerHTML=`<div class="row mb"><small>Assignment log · records work performed by Codex and collaborators. Assigning a role does not start an agent.</small></div>
- <div class="cards">${data.role_names.map((r,i)=>{let a=data.roles.find(j=>j.role===r);return '<div class="panel pad stack"><div class="row"><h2>'+esc(r)+'</h2>'+chip(a?.state||'unassigned')+'</div><p>'+esc(a?.assignment)+'</p><p class="dim">'+esc(a?.report)+'</p>'+btn(a?'Edit assignment':'Assign','assign:'+i)+'</div>'}).join('')}</div>`
+ const count=data.roles.filter(a=>a.state==='complete').length
+ $('#view').innerHTML='<div class="row mb"><p class="dim">Open a role to edit its assignment and notes.</p><small id="crewCount">'+count+' of '+data.role_names.length+' complete</small></div><div class="panel roster">'+data.role_names.map((r,i)=>{
+ const a=data.roles.find(j=>j.role===r)
+ return '<div class="crewEntry"><button class="role" data-do="assign:'+i+'" aria-expanded="false" aria-controls="brief'+i+'"><span class="badge">'+esc(r.split(' ').map(n=>n[0]).join('').toUpperCase())+'</span><strong>'+esc(r)+'</strong><span class="ellipsis dim">'+esc(a?.assignment||'Add a brief')+'</span>'+chip(a?.state||'unassigned')+'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="drawer" inert id="brief'+i+'"><div></div></div></div>'
+ }).join('')+'</div>'
+}
+function closeBrief(n){
+ const d=$('#brief'+n)
+ d.inert=true;d.classList.remove('expanded')
+ $('[aria-controls="brief'+n+'"]').setAttribute('aria-expanded','false')
+}
+function openBrief(n){
+ const d=$('#brief'+n)
+ if(d.classList.contains('expanded'))return closeBrief(n)
+ const role=data.role_names[n],a=data.roles.find(x=>x.role===role)
+ const body=d.firstElementChild
+ if(d.dataset.reset){body.replaceChildren();delete d.dataset.reset}
+ if(!body.children.length){
+  body.innerHTML='<div class="brief"><div class="row"><h3>'+esc(role)+' · Work board</h3>'+select('state','Progress',['planned','active','blocked','complete'],a?.state)+'</div><div class="cols">'+input('assignment','Assignment',a?.assignment||'','textarea')+input('report','Message & findings',a?.report||'','textarea',true)+'</div><div class="row"><small>Ctrl + Enter to save · Escape to close</small><div class="line">'+btn('Cancel','discard:'+n)+btn('Save changes','saveRole:'+n,'bright')+'</div></div></div>'
+  body.querySelector('[name=assignment]').placeholder='What needs to be done?'
+  body.querySelector('[name=report]').placeholder='Add an update, decision or review note…'
+  d.onkeydown=e=>{
+   if(e.key==='Escape'){closeBrief(n);$('[aria-controls="brief'+n+'"]').focus()}
+   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))d.querySelector('[data-do^="saveRole"]').click()
+  }
+ }
+ d.inert=false;d.classList.add('expanded')
+ $('[aria-controls="brief'+n+'"]').setAttribute('aria-expanded','true')
+ body.querySelector('textarea').focus({preventScroll:true})
+ setTimeout(()=>{if(d.isConnected&&!d.inert)d.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})},290)
+}
+async function saveRole(n){
+ const d=$('#brief'+n),f=k=>d.querySelector('[name='+k+']').value.trim()
+ if(!f('assignment')){d.querySelector('textarea').focus();throw Error('Add an assignment before saving.')}
+ const payload={role:data.role_names[n],assignment:f('assignment'),state:f('state'),report:f('report')||undefined}
+ await act('assign_role',payload)
+ if(!d.isConnected)return
+ const row=d.previousElementSibling
+ row.querySelector('.ellipsis').textContent=payload.assignment
+ row.querySelector('.chip').outerHTML=chip(payload.state)
+ data.roles=[...data.roles.filter(r=>r.role!==payload.role),payload]
+ $('#crewCount').textContent=data.roles.filter(r=>r.state==='complete').length+' of '+data.role_names.length+' complete'
+ closeBrief(n)
+ toast('Saved · '+payload.role)
+ d.dataset.reset='yes'
 }
 function library(){
  $('#view').innerHTML=`<div class="row mb"><h2>Productions</h2><div class="tools">${btn('New series','series')}${pr.series?btn('Queue series','runSeries'):''}${btn('Archive','archive')}</div></div>
- <div class="cards">${data.items.map(i=>'<button class="panel" data-do="project:'+i.id+'"><div class="pad stack"><div class="micro">'+esc(i.series||'Independent')+'</div><h3>'+esc(i.title)+'</h3><small>'+esc(i.id)+'</small></div></button>').join('')}</div>
+<div class="libraryGrid">${data.items.map(i=>'<button class="production '+(i.id===pr.id?'current':'')+'" data-do="project:'+esc(i.id)+'" title="'+esc(i.title)+'"><div class="poster"><img alt="" loading="lazy" src="poster/'+esc(i.id)+'/'+i.selected+'">'+(i.id===pr.id?'<span>Open</span>':'')+'</div><b>'+esc(i.title)+'</b><small class="ellipsis">'+esc(i.series||'Independent')+(i.selected?' · V'+i.selected:'')+'</small></button>').join('')}</div>
  <div class="gap row mb"><h2>Production files</h2>${btn('Register asset','asset')}</div><div class="wrap">${data.media.filter(f=>f!=='studio.blend').map(f=>link(f,media(f))).join('')}${data.archives.map(f=>link('Project ZIP','archive/'+f)).join('')}</div>
  <div class="gap stack"><h2>Shared references</h2>${data.assets.map(a=>'<div class="panel pad"><div class="row"><h3>'+esc(a.name)+'</h3>'+chip(a.kind)+'</div><p>'+esc(a.notes)+'</p><small>'+esc(a.path)+'</small>'+(/\.(wav|mp3)$/i.test(a.path)?'<audio controls preload="none" src="asset/'+a.id+'"></audio>':/\.glb$/i.test(a.path)?'<iframe allowfullscreen title="Registered 3D asset" src="viewport/index.html?registered='+a.id+'&name='+encodeURIComponent(a.name)+'"></iframe>':'')+'</div>').join('')||'<small>Registered references appear here and in episodes of the same series.</small>'}</div>`
 }
-function timelineMix(){
- let mix=pr.mix
- $('#side').innerHTML='<div class="stack"><h2>Mix</h2>'+['voice','music','effects'].map(k=>{let path=data.assets.find(a=>a.kind===k&&a.project===pr.id&&a.path)
- const exists=has(k+'.wav')||path
- return '<div>'+slider(k+'_db',cap(k)+' · dB',-60,12,.5,mix[k+'_db']??0)+(exists?'<audio preload="metadata" controls src="'+(path&&k!=='voice'?'asset/'+path.id:media(k+'.wav'))+'"></audio>':'<small>Stem not attached</small>')+'</div>'}).join('')+
- '<small>Sliders set the next export. Listen to the saved mix in Versions.</small>'+btn('Render mix','mix','bright')+btn('Register audio','asset')+'</div>'
- $('.tabs').innerHTML='<button class="selected">Audio timeline</button>'
+function timeline(){
+ if(!timed()){
+  $('#view').innerHTML='<div class="panel pad stack"><h2>Choose shot timing first</h2><p class="dim">Open the storyboard to time the shots before mixing audio.</p><div>'+btn('Open storyboard','page:Storyboard','bright')+'</div></div>'
+  return
+ }
+ const frames=shots.at(-1).last,sec=frames/p.fps
+ const stems=['voice','music','effects'].map((key,i)=>{
+  const file=data.assets.find(a=>a.kind===key&&a.project===pr.id&&a.path)
+  const src=file&&key!=='voice'?'asset/'+file.id:has(key+'.wav')?media(key+'.wav'):''
+  return {key,src,label:['Narration','Music','Effects'][i]}
+ })
+ const spacing=[1,2,5,10,15,30,60,120,300].find(s=>sec/s<=14)||Math.ceil(sec/14)
+ const tickCount=Math.ceil(sec/spacing)
+ const labels=Array.from({length:tickCount},(_,i)=>'<span style="left:'+i*spacing*100/sec+'%">'+time(i*spacing)+'</span>').join('')
+ const lanes=stems.map(({src,key,label},i)=>'<div class="lane '+key+'Track">'+(!src?'<span class="dim">No '+label.toLowerCase()+' attached</span>':!i&&data.wave.length?data.wave.map(n=>'<i style="height:'+Math.max(6,n)+'%"></i>').join(''):'<span>'+label+' · source track</span>')+'</div>').join('')
+ const mixer=stems.map(({key,src,label},i)=>'<div class="mixrow">'+slider(key+'_db',label+' · dB',-60,12,.5,pr.mix[key+'_db']??0)+
+ (src?btn('Solo','solo:'+i,'','','aria-label="Solo '+label+'" aria-pressed="false" data-src="'+esc(src)+'"'):key==='voice'?'<small>Silent</small>':btn('Add','asset:'+key))+'</div>').join('')
+ $('#view').innerHTML='<div class="editTop"><div class="monitor"><div class="picture">'+(has('film.mp4')?'<video id="player" playsinline preload="auto" src="'+media('film.mp4')+'"></video>':has('preview.png')?'<img id="still" alt="Storyboard still">':'<div class="pad"><h2>Timing preview</h2><p class="dim">Render a storyboard or movie for picture playback.</p></div>')+'</div><div class="caption"><strong id="shotNumber"></strong><span id="shotText"></span></div></div>'+
+ '<aside class="panel pad stack" id="side"><div class="row"><h2>Audio mix</h2><small id="listen">Current cut</small></div>'+mixer+
+ '<audio id="solo" hidden></audio><small>Solo plays one source. Levels apply to the next rendered mix.</small><div class="row">'+btn('Add audio','asset:music')+btn('Render mix','mix','bright','',has('film.mp4')&&stems.some(a=>a.src)?'':'disabled')+'</div></aside></div>'+
+ '<div class="panel editTracks"><div class="row trackHead"><h2>Sequence</h2><small>'+shots.length+' shots · '+frames+' frames · '+p.fps+' fps</small></div>'+transport()+
+ '<div class="trackBody"><div class="trackNames"><small>Time</small><b>Picture</b>'+stems.map(a=>'<b>'+a.label+'</b>').join('')+'</div>'+
+ '<div id="laneScroll"><div id="lanes" style="min-width:'+Math.max(320,shots.length*78,tickCount*52)+'px"><div class="scale" style="background-size:'+(100*spacing/sec)+'% 5px">'+labels+'</div><div class="movieLane">'+
+ shots.map((b,i)=>'<button type="button" class="clip" style="width:'+(100*(b.last-b.first+1)/frames)+'%" title="'+esc(b.text)+'" aria-label="Shot '+(i+1)+'">'+firstImage(b)+'<strong>'+pad(i+1)+' · '+esc(cap(b.place))+'</strong></button>').join('')+'</div>'+lanes+'<div id="needle"></div></div></div></div></div>'
+ const board=$('#lanes')
+ let moving=false
+ const move=e=>{
+  const box=board.getBoundingClientRect()
+  seekFrame((e.clientX-box.left)*frames/box.width)
+ }
+ board.onpointerdown=e=>{if(e.button!==0)return;moving=true;board.setPointerCapture(e.pointerId);move(e)}
+ board.onpointermove=e=>{if(moving)move(e)}
+ board.onlostpointercapture=()=>moving=false
+ all('.clip').forEach((b,i)=>b.onclick=e=>{if(e.detail===0)seekFrame(shots[i].first-1)})
+ const a=$('#solo')
+ a.ontimeupdate=()=>{if(a.isConnected&&!a.paused){if($('#player')&&Math.abs($('#player').currentTime-a.currentTime)>.12)$('#player').currentTime=a.currentTime;sync(a.currentTime);if(a.currentTime>=sec)stopSolo()}}
+ a.onpause=()=>{if(a.isConnected&&a.getAttribute('src'))updateClock(a.currentTime)}
+ a.onended=()=>{stopSolo();updateClock($('#player')?.currentTime||0)}
+ bindTransport()
+ seekFrame(shots[idx].first-1)
+}
+function stopSolo(){
+ const a=$('#solo')
+ if(!a)return
+ if(a.getAttribute('src')){a.pause();a.removeAttribute('src');a.load()}
+ all('[data-do^="solo:"]').forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent='Solo'})
+ $('#listen').textContent='Current cut'
+}
+async function soloTrack(i){
+ const b=$('[data-do="solo:'+i+'"]'),a=$('#solo'),v=$('#player')
+ const active=b.getAttribute('aria-pressed')==='true'
+ v?.pause();stopSolo()
+ if(!active){
+  b.setAttribute('aria-pressed','true');b.textContent='Stop'
+  $('#listen').textContent=b.getAttribute('aria-label')
+  a.src=b.dataset.src
+  a.currentTime=+$('#scrub').value/p.fps
+  try{await a.play()}catch(err){stopSolo();throw err}
+ }
+ updateClock(+$('#scrub').value/p.fps)
 }
 function modal(title,fields,label,fn){
  $('form').reset();$('#warning').textContent='';$('#dialogTitle').textContent=title;$('#formFields').innerHTML=fields;$('#submit').textContent=label;$('#submit').hidden=!fn;submitter=fn;$('dialog').showModal()
@@ -283,11 +506,18 @@ async function execute(command){
  case 'origin':if(!data.original.includes(arg2)){chosen=arg2;await refresh(true)};idx=n-1;navigate('Studio');return
  case 'shot':if(page!=='Studio'&&page!=='Timeline'){tab='Shot';navigate('Studio')}draw=false;rect=null;paint();at(n);return
  case 'tab':tab=arg;if(tab!=='Notes'){draw=false;rect=null;paint()}side();return
- case 'compare':{
- const v=$('#other');v.hidden=!v.hidden;$('#wipe').hidden=v.hidden;$('[data-do=compare]').classList.toggle('active',!v.hidden);v.onloadedmetadata=syncOther;syncOther();return}
+ case 'compare':toggleCompare();return
+ case 'layout':compareLayout(arg);return
+ case 'jump':jumpShot(n);return
+ case 'solo':return soloTrack(n)
+ case 'step':seekFrame(+$('#scrub').value+n);return
+ case 'playhead':{
+  const a=$('#solo')?.getAttribute('src')?$('#solo'):$('#player')
+  if(a.paused)await a.play();else a.pause()
+  updateClock(a.currentTime);return}
  case 'voice':{
  const a=$('#voice'),v=$('#player');if(a.paused){if(v){v.pause();a.currentTime=v.currentTime}await a.play()}else a.pause();return}
- case 'draw':$('#player')?.pause();$('#voice')?.pause();draw=!draw;tab='Notes';side();paint();return
+ case 'draw':if($('.comparing'))toggleCompare();$('#player')?.pause();$('#voice')?.pause();draw=!draw;tab='Notes';side();paint();return
  case 'clear':rect=null;paint();return
  case 'saveNote':{
  let text=$('#note').value.trim();if(!text)throw Error('Enter a comment first.')
@@ -320,12 +550,12 @@ async function execute(command){
  await act('update_plan',{plan})})}
  case 'new':return modal('New story',input('title','Title')+input('series','Series (optional)','','text',true)+input('story','Story','','textarea')+select('mode','Review policy',['milestones','manual','autonomous'])+'<small>Start with a shot plan. Ask Codex to direct and attach a new Sound performance.</small>','Plan shots',async a=>{const r=await call('create_project',{...a,series:a.series||undefined});chosen=r.project;page='Storyboard'})
  case 'series':return modal('Plan a series',input('series','Series title')+input('episodes','Episode stories · separate with a blank line','','textarea'),'Plan episodes',async a=>{const r=await call('create_series',{series:a.series,episodes:a.episodes.trim().split(/\n\s*\n/g).map((story,i)=>({title:a.series+' · '+pad(i+1),story}))});chosen=r[0].project})
- case 'asset':return modal('Register a reference',select('kind','Kind',['character','world','prop','voice','music','effects','reference'])+input('name','Name')+input('path','Workspace path (optional)','','text',true)+input('notes','Continuity notes','','textarea',true)+'<small>Use permitted source files from takes, films, assets or viewport. For music and effects use a WAV or MP3.</small>','Register',a=>act('register_asset',{...a,path:a.path||undefined,notes:a.notes||undefined}))
+ case 'asset':return modal('Register a reference',select('kind','Kind',['character','world','prop','voice','music','effects','reference'],arg)+input('name','Name')+input('path','Workspace path (optional)','','text',true)+input('notes','Continuity notes','','textarea',true)+'<small>Use permitted source files from takes, films, assets or viewport. For music and effects use a WAV or MP3.</small>','Register',a=>act('register_asset',{...a,path:a.path||undefined,notes:a.notes||undefined}))
  case 'silent':return modal('Time a silent film',input('seconds','Seconds per shot','2')+select('quality','Quality',['Draft','Standard','HD'],data.defaults.quality)+'<p>This locks the plan. Create another project to attach narration.</p>','Time shots',a=>act('time_silent',{seconds:Number(a.seconds),quality:a.quality}))
  case 'attach':return modal('Time a performance',input('path','Reviewed WAV path')+input('cuts','Cut times in seconds, separated by commas','','text',shots.length===1)+select('quality','Quality',['Draft','Standard','HD'],data.defaults.quality),'Attach',a=>act('attach_narration',{...a,cuts:a.cuts.trim()?a.cuts.split(',').map(Number):[]}))
- case 'assign':{
- const role=data.role_names[n],existing=data.roles.find(a=>a.role===role)
- return modal(role,input('assignment','Assignment',existing?.assignment||'','textarea')+select('state','Status',['planned','active','blocked','complete'],existing?.state)+input('report','Findings',existing?.report||'','textarea',true),'Save',a=>act('assign_role',{...a,role,report:a.report||undefined}))}
+ case 'assign':openBrief(n);return
+ case 'discard':closeBrief(n);$('#brief'+n).dataset.reset='yes';return
+ case 'saveRole':return saveRole(n)
  case 'job':return modal('Queue a production task',select('mode','Task',['board','animatic','build','mix','export'])+select('device','Device',['CPU','GPU'],$('[id=device]').value),'Queue',a=>act('queue_render',{options:a}))
  case 'exportModel':{
  toast('Reading Blender objects…')

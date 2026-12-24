@@ -1,3 +1,7 @@
+# 2.1.0-beta.3
+
+Redesigned Compare with synchronized cuts, a draggable wipe and revision navigation. Added a frame-based timeline with separate audio lanes, compact production thumbnails, inline Crew editing and consistent branding. Updated the desktop tests to check comparison playback when a previous cut exists and verify that Crew edits survive reload.
+
 # 2.1.0-beta.2
 
 Adds a version-pinned GitHub installation guide and fixes Windows CI workflow parsing. The film engine is unchanged.

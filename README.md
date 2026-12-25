@@ -8,12 +8,14 @@ Direct a short 3D film with Codex and Blender on Windows. Turn a story into shot
 
 ![Nova holding a star in the Studio dashboard](docs/studio.png)
 
-## New in beta 3
+## Community beta 3.1
+
+Open **Assignments** for manual briefs, **Review** for the checklist and **Renders → Hardware** for device readings. The Library opens on productions and files. Expand **Series and shared references** for cross-project tools.
 
 - **Compare** a completed revision with an earlier cut side by side or drag the wipe across a frame. Playback and stepping follow a shared clock. Audio comes from the current cut.
 - **Timeline** shows shot lengths, the playhead, narration waveform and separate music and effects tracks. Solo a source to audition it. Render a mix to hear level changes together.
 - **Library** uses compact thumbnails. Drafts display a placeholder in their cast colors until frames are available.
-- **Crew** opens assignments inline. Press Ctrl + Enter to save or Escape to collapse.
+- **Assignments** opens assignments inline. Press Ctrl + Enter to save or Escape to collapse.
 
 ## Install from source
 
@@ -22,11 +24,11 @@ Use Windows x64, [Python 3.12 x64](https://www.python.org/downloads/windows/) av
 Install Git and run these commands in PowerShell from a folder where you keep software. Keep the checkout in place after setup. The plugin loads the rendering engine from it.
 
 ```powershell
-git clone --branch v2.1.0-beta.3 --depth 1 https://github.com/sharkymoo007-cell/Storylight-Studio.git
+git clone --branch v2.1.0-beta.3.1 --depth 1 https://github.com/sharkymoo007-cell/Storylight-Studio.git
 Set-Location Storylight-Studio
 .\Setup.cmd
 .\Doctor.cmd
-codex plugin marketplace add sharkymoo007-cell/Storylight-Studio --ref v2.1.0-beta.3
+codex plugin marketplace add sharkymoo007-cell/Storylight-Studio --ref v2.1.0-beta.3.1
 codex plugin add storylight@storylight-beta
 .\Demo.cmd
 ```
@@ -51,7 +53,7 @@ The package supplies the **direct-film** and **review-film** skills and 28 local
 
 ## Beta limits
 
-The built-in planner uses English rules and a small set of diorama models and actions. Inspect the plan before timing. Custom characters, complex choreography and cinematic lighting require additional Blender work. The review tools check technical properties. People still need to review acting, continuity and story accuracy. Crew cards record assignments. They do not automatically launch agents.
+The built-in planner uses English rules and a small set of diorama models and actions. Inspect the plan before timing. Custom characters, complex choreography and cinematic lighting require additional Blender work. The review tools check technical properties. People still need to review acting, continuity and story accuracy. Assignment cards record assignments. They do not automatically launch agents.
 
 The tested target is Windows with Blender 4.5, Python 3.12 and Edge. Device availability depends on drivers. Long productions, other operating systems and other Blender versions have not been qualified.
 

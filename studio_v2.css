@@ -158,3 +158,9 @@ h2{font-size:16px}h3{font-size:13px}
 input[type=range]{accent-color:var(--mint)}
 .brief textarea:focus{outline:1px solid #83b8a6;outline-offset:0}
 @media(max-width:890px){.editTop{display:contents}.editTop #side{margin-top:15px}.editTop .monitor{margin-bottom:15px}#view:has(.editTracks){display:flex;flex-direction:column}#view .editTracks{margin-top:0;width:100%}}
+
+.extra{border-block:1px solid #808e8b35}
+.extra summary{cursor:pointer;padding:14px 2px;font-weight:600}
+.extra[open]{padding-bottom:16px}
+.extra summary:hover{color:#abe4ce}
+nav button[data-do="page:Crew"]{font-size:11px;padding-inline:1px}

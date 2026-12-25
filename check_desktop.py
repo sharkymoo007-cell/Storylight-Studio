@@ -14,7 +14,7 @@ async def check_plugin(plugin, project):
         cwd=plugin,env={'STORYLIGHT_CONFIG':str(config),'LOCALAPPDATA':os.environ['LOCALAPPDATA']})
     async with stdio_client(params) as (r,w), ClientSession(r,w) as session:
         init=await session.initialize()
-        assert init.serverInfo.version=='2.1.0-beta.3'
+        assert init.serverInfo.version=='2.1.0-beta.3.1'
         assert set(t.name for t in (await session.list_tools()).tools)==set(e.SCHEMAS)
         result=await session.call_tool('inspect_scene',dict(project=project,shot=1))
         assert not result.isError and result.structuredContent['plan']['actors'][0]['name']=='Nova'
@@ -63,7 +63,16 @@ def dashboard(k, screenshots):
                     p.wait_for_function("document.querySelector('#shotNumber').textContent.includes('03')")
                     click('step:1')
                     assert p.input_value('#scrub')=='36'
+                if n in ('Renders','Library'):
+                    box=p.locator('details.extra')
+                    assert not box.evaluate('el=>el.open')
+                    box.locator('summary').click()
+                    assert box.locator('.meters' if n=='Renders' else '[data-do="series"]').is_visible()
+                    box.locator('summary').click()
+                if n=='Review':
+                    assert p.get_by_text('Review checklist',exact=True).is_visible()
                 if n=='Crew':
+                    assert p.locator('nav .selected').inner_text().strip()=='Assignments'
                     click('assign:0')
                     p.locator('#brief0 textarea').first.wait_for()
                     assert not p.locator('dialog').is_visible()

@@ -1,3 +1,7 @@
+# 2.1.0-beta.3.1
+
+Community maintenance release. Renamed Crew to Assignments, grouped review findings and moved hardware readings and series controls into expandable sections. Existing projects, tools and exports are unchanged.
+
 # 2.1.0-beta.3
 
 Redesigned Compare with synchronized cuts, a draggable wipe and revision navigation. Added a frame-based timeline with separate audio lanes, compact production thumbnails, inline Crew editing and consistent branding. Updated the desktop tests to check comparison playback when a previous cut exists and verify that Crew edits survive reload.

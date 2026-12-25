@@ -37,7 +37,7 @@ async function call(name,args={}){
 }
 const act=(name,args={})=>call(name,{project:pr.id,...args})
 const pages=['Studio','Storyboard','Characters','Worlds','Timeline','Renders','Review','Crew','Library']
-$('nav').innerHTML=pages.map(n=>btn(n,'page:'+n,'',n)).join('')
+$('nav').innerHTML=pages.map(n=>btn(n==='Crew'?'Assignments':n,'page:'+n,'',n)).join('')
 function takeData(d){
  data=d;pr=d.project;p=d.plan;shots=p.shots
  const opts=d.items.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.title)+'</option>').join('')
@@ -84,9 +84,9 @@ function at(i,t){
 }
 function render(){
  if(!pr)return
- all('nav button').forEach(b=>b.classList.toggle('selected',b.textContent===page))
- $('#eyebrow').textContent=(pr.series||'Production')+'  /  '+page
- $('h1').textContent=page==='Studio'?pr.title:page==='Renders'?'Render queue':page==='Review'?'Review & approvals':page==='Crew'?'Production crew':page
+ all('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.do==='page:'+page))
+ $('#eyebrow').textContent=(pr.series||'Production')+'  /  '+(page==='Crew'?'Assignments':page)
+ $('h1').textContent=page==='Studio'?pr.title:page==='Renders'?'Render queue':page==='Review'?'Review & approvals':page==='Crew'?'Assignments':page
  $('.tools').innerHTML=btn('Files','folder','','Library')+(has('studio.blend')?btn('Blender','blender','','Cube'):'')+(has('film.mp4')?link('MP4',media('film.mp4')):'')+btn('Branch','fork')
  const v=$('#view');v.innerHTML=''
  if(page==='Timeline')return timeline()
@@ -333,7 +333,7 @@ function models(){
  ${has('studio.blend')?btn('Import from Blender','exportModel','','Cube'):''}</div></aside></div>`
 }
 function farm(){
- $('#view').innerHTML='<div class="meters mb"></div><div class="row gap mb"><h2>Local worker</h2><div class="tools"><select id="device" aria-label="Device">'+opt(['CPU','GPU'],data.defaults.device)+'</select>'+btn('Queue task','job')+btn('Run episode','episode','bright')+'</div></div><div class="panel" id="jobs"></div>'
+ $('#view').innerHTML='<details class="extra mb"><summary>Hardware</summary><div class="meters"></div></details><div class="row gap mb"><h2>Local worker</h2><div class="tools"><select id="device" aria-label="Device">'+opt(['CPU','GPU'],data.defaults.device)+'</select>'+btn('Queue task','job')+btn('Run episode','episode','bright')+'</div></div><div class="panel" id="jobs"></div>'
  meters();fillJobs()
 }
 function meters(){
@@ -352,8 +352,8 @@ function fillJobs(){
 function review(){
  const report=data.review
  $('#view').innerHTML=`<div class="grid"><div class="stack">
- <div class="panel pad stack"><div class="row"><h2>Continuity & quality</h2>${btn('Run checks','check','bright')}</div>
- ${report?`<div>${chip(report.passed?'passed':'failed')}</div>${report.checks.map(t=>'<p>✓ '+esc(t)+'</p>').join('')}${[...report.review,...report.issues].map(t=>'<p class="warning">'+esc(t)+'</p>').join('')}`:'<p class="dim">Check actor and prop references, frame counts, audio timing and picture changes.</p>'}
+ <div class="panel pad stack"><div class="row"><h2>Review checklist</h2>${btn('Run checks','check','bright')}</div>
+ ${report?`<div>${chip(report.passed?'passed':'failed')}</div>${report.checks.map(t=>'<p>✓ '+esc(t)+'</p>').join('')}${report.review.map(t=>'<p>Review · '+esc(t)+'</p>').join('')}${report.issues.map(t=>'<p class="warning">Issue · '+esc(t)+'</p>').join('')}`:'<p class="dim">Run checks to verify cast, props, frame count, sound timing and picture changes.</p>'}
  <small>Automated checks flag technical issues. Review expression, framing and intent against the story.</small></div>
  <div class="panel pad stack"><h2>Frame notes</h2>${notes(data.notes)}</div></div>
  <aside class="panel pad stack"><h2>Review policy</h2><select id="policy" aria-label="Review policy">${opt(['autonomous','milestones','manual'],pr.mode)}</select><p class="dim">${({manual:'Wait for your signoff before advancing each stage.',milestones:'Pause for storyboard and animatic signoffs.',autonomous:'Render queued work without approval pauses.'})[pr.mode]}</p>
@@ -407,10 +407,10 @@ async function saveRole(n){
  d.dataset.reset='yes'
 }
 function library(){
- $('#view').innerHTML=`<div class="row mb"><h2>Productions</h2><div class="tools">${btn('New series','series')}${pr.series?btn('Queue series','runSeries'):''}${btn('Archive','archive')}</div></div>
+ $('#view').innerHTML=`<div class="row mb"><h2>Productions</h2><div class="tools">${btn('Archive','archive')}</div></div>
 <div class="libraryGrid">${data.items.map(i=>'<button class="production '+(i.id===pr.id?'current':'')+'" data-do="project:'+esc(i.id)+'" title="'+esc(i.title)+'"><div class="poster"><img alt="" loading="lazy" src="poster/'+esc(i.id)+'/'+i.selected+'">'+(i.id===pr.id?'<span>Open</span>':'')+'</div><b>'+esc(i.title)+'</b><small class="ellipsis">'+esc(i.series||'Independent')+(i.selected?' · V'+i.selected:'')+'</small></button>').join('')}</div>
  <div class="gap row mb"><h2>Production files</h2>${btn('Register asset','asset')}</div><div class="wrap">${data.media.filter(f=>f!=='studio.blend').map(f=>link(f,media(f))).join('')}${data.archives.map(f=>link('Project ZIP','archive/'+f)).join('')}</div>
- <div class="gap stack"><h2>Shared references</h2>${data.assets.map(a=>'<div class="panel pad"><div class="row"><h3>'+esc(a.name)+'</h3>'+chip(a.kind)+'</div><p>'+esc(a.notes)+'</p><small>'+esc(a.path)+'</small>'+(/\.(wav|mp3)$/i.test(a.path)?'<audio controls preload="none" src="asset/'+a.id+'"></audio>':/\.glb$/i.test(a.path)?'<iframe allowfullscreen title="Registered 3D asset" src="viewport/index.html?registered='+a.id+'&name='+encodeURIComponent(a.name)+'"></iframe>':'')+'</div>').join('')||'<small>Registered references appear here and in episodes of the same series.</small>'}</div>`
+ <details class="extra gap"><summary>Series and shared references</summary><div class="stack"><div class="wrap">${btn('New series','series')}${pr.series?btn('Queue series','runSeries'):''}</div>${data.assets.map(a=>'<div class="panel pad"><div class="row"><h3>'+esc(a.name)+'</h3>'+chip(a.kind)+'</div><p>'+esc(a.notes)+'</p><small>'+esc(a.path)+'</small>'+(/\.(wav|mp3)$/i.test(a.path)?'<audio controls preload="none" src="asset/'+a.id+'"></audio>':/\.glb$/i.test(a.path)?'<iframe allowfullscreen title="Registered 3D asset" src="viewport/index.html?registered='+a.id+'&name='+encodeURIComponent(a.name)+'"></iframe>':'')+'</div>').join('')||'<small>Registered references appear here and in episodes of the same series.</small>'}</div></details>`
 }
 function timeline(){
  if(!timed()){

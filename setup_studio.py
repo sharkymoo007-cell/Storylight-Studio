@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = Path(os.getenv("STORYLIGHT_CONFIG") or Path(os.environ["LOCALAPPDATA"])/"StorylightBeta/settings.json").resolve()
-VERSION = "2.1.0-beta.3"
+VERSION = "2.1.0-beta.3.1"
 
 def run(*cmd, **kwargs):
     return subprocess.run(cmd, cwd=ROOT, check=True, **kwargs)

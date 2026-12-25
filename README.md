@@ -1,23 +1,37 @@
-<img src="plugins/storylight/assets/logo.svg" width="64" alt="Storylight logo">
+![Storylight Studio. Direct a short film in Blender, one shot at a time.](docs/banner.png)
 
-# Storylight Studio 2.1 Beta
+# Storylight Studio · Community Beta 3.1
 
-Direct a short 3D film with Codex and Blender on Windows. Turn a story into shots, review the cast, render locally, mark a frame and compare a revised shot with its parent cut.
+**An open-source 3D filmmaking studio for Windows.** Take a short English story through shot planning, local Blender rendering and frame-by-frame review. Use the browser dashboard on its own or connect the included Codex plugin.
 
-[Watch or download Nova and the Star](docs/nova.mp4) · [First film](docs/first-film.md) · [Testing](docs/testing.md) · [Release notes](CHANGELOG.md)
+[Website](https://sharkymoo007-cell.github.io/Storylight-Studio/) · [Download source ZIP](https://github.com/sharkymoo007-cell/Storylight-Studio/archive/refs/tags/v2.1.0-beta.3.1.zip) · [Install](#install-from-source) · [First film](docs/first-film.md) · [Release notes](CHANGELOG.md) · [Community roadmap](ROADMAP.md)
 
-![Nova holding a star in the Studio dashboard](docs/studio.png)
+## One robot. Three shots. Your cut.
 
-## Community beta 3.1
+[![Nova and the Star. Watch the 30-second narrated tour.](docs/poster.png)](https://sharkymoo007-cell.github.io/Storylight-Studio/#tour)
 
-Open **Assignments** for manual briefs, **Review** for the checklist and **Renders → Hardware** for device readings. The Library opens on productions and files. Expand **Series and shared references** for cross-project tools.
+[Watch the studio tour](https://sharkymoo007-cell.github.io/Storylight-Studio/#tour) · [Watch the six-second original](https://sharkymoo007-cell.github.io/Storylight-Studio/nova.mp4) · [Illustrated Windows setup](docs/quickstart.pdf)
 
-- **Compare** a completed revision with an earlier cut side by side or drag the wipe across a frame. Playback and stepping follow a shared clock. Audio comes from the current cut.
-- **Timeline** shows shot lengths, the playhead, narration waveform and separate music and effects tracks. Solo a source to audition it. Render a mix to hear level changes together.
-- **Library** uses compact thumbnails. Drafts display a placeholder in their cast colors until frames are available.
-- **Assignments** opens assignments inline. Press Ctrl + Enter to save or Escape to collapse.
+Nova walks through a meadow, finds a star and waves in a village at night. The demo gives you a complete three-shot project to explore. Try raising exposure by 0.8 EV in the second shot. Select the revised cut, open Compare and drag the wipe. Which lighting reads better?
+
+| Inspect the character | Compare two cuts |
+| --- | --- |
+| ![Orbit Nova’s imported static pose](docs/orbit.gif) | ![The comparison wipe reveals a brighter second shot](docs/wipe.gif) |
+| Rotate the imported pose. Open the scene in Blender for rig or material edits. | Step through synchronized frames. Listen to the active cut during playback. |
+
+### Inside the dashboard
+
+- **Storyboard** lets you check the plan before locking in timing.
+- **Timeline** combines frame stepping, shot lengths and audio lanes.
+- **Renders** shows the queue, progress and expandable hardware readings.
+- **Assignments** records manual briefs and reports.
+- **Library** holds productions, versions and shared references.
+
+![Studio dashboard with Nova](docs/studio.png)
 
 ## Install from source
+
+**Fastest path:** Install the prerequisites below, extract the tagged source ZIP to a permanent folder, then run `Setup.cmd`, `Doctor.cmd` and `Demo.cmd` in order. Choose Draft and CPU for a first test. Skip the two Codex commands below if you only want the dashboard.
 
 Use Windows x64, [Python 3.12 x64](https://www.python.org/downloads/windows/) available as `python`, and [Blender 4.5 LTS](https://www.blender.org/download/lts/4-5/). CPU rendering works without a dedicated GPU. Use a current local Codex CLI for the plugin. The browser studio also works independently.
 
@@ -60,6 +74,10 @@ The tested target is Windows with Blender 4.5, Python 3.12 and Edge. Device avai
 ## Data and updates
 
 Keep your project library private. See [Setup and recovery](docs/setup.md) before updating, and [Security](SECURITY.md) before sharing a ZIP. This beta uses its own settings and library. Leave any Studio 2.0 installation intact.
+
+## Help test the beta
+
+Can you render Nova, change one shot and find the original again? [Report where you got stuck](https://github.com/sharkymoo007-cell/Storylight-Studio/issues) with your Windows, Python and Blender versions. Remove private paths and project data. See [testing](docs/testing.md) for repeatable checks and [security](SECURITY.md) for sensitive reports.
 
 ## License
 

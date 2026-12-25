@@ -20,3 +20,4 @@ output/
 settings.json
 *.key
 *.pem
+!docs/tour.mp4
